@@ -1,96 +1,346 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReliefTrack - Relief Management</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReliefSync — Multi-Page Flood Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
 
-    <!-- LOGIN PAGE -->
-    <section id="loginPage" class="login-page">
-        <div class="login-card">
-            <div class="logo">🌿 ReliefTrack</div>
-            <p class="subtitle">Relief and Donation Management System</p>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo-box">🌊</div>
+        <h1>ReliefSync</h1>
+        <p>Flood Relief Supply &amp; Beneficiary Portal</p>
+      </div>
 
-            <h2>Welcome Back!</h2>
-            <p class="muted">Login to continue</p>
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" data-role="admin">🛡️ Admin</button>
+        <button type="button" class="role-tab" data-role="volunteer">🤝 Volunteer</button>
+      </div>
 
-            <form id="loginForm">
-                <label for="loginRole">Login As</label>
-                <select id="loginRole" required>
-                    <option value="admin">Admin</option>
-                    <option value="donor">Donor</option>
-                    <option value="volunteer">Volunteer</option>
-                </select>
-
-                <label for="loginEmail">Email Address</label>
-                <input type="email" id="loginEmail"
-                       placeholder="Enter your email" required>
-
-                <label for="loginPassword">Password</label>
-                <input type="password" id="loginPassword"
-                       placeholder="Enter password" required>
-
-                <button type="submit" class="primary-btn full-btn">
-                    Login
-                </button>
-            </form>
-
-            <p class="login-note">
-                Demo project: Admin and Donor can use any email and password.
-                Volunteers must be added by Admin first.
-            </p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" value="admin" required />
         </div>
-    </section>
-
-    <!-- MAIN APPLICATION -->
-    <div id="app" class="app hidden">
-
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="brand">🌿 ReliefTrack</div>
-
-            <div class="user-info">
-                <div class="user-avatar" id="userAvatar">U</div>
-                <div>
-                    <strong id="userName">User</strong>
-                    <small id="userRole">Role</small>
-                </div>
-            </div>
-
-            <nav id="navigation" class="navigation">
-                <!-- Navigation comes from JavaScript -->
-            </nav>
-
-            <button id="logoutBtn" class="logout-btn">
-                ↪ Logout
-            </button>
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <p class="eyebrow">RELIEF MANAGEMENT SYSTEM</p>
-                    <h1 id="pageTitle">Dashboard</h1>
-                </div>
-                <div class="topbar-date" id="todayDate"></div>
-            </header>
-
-            <div id="content">
-                <!-- Page content comes from JavaScript -->
-            </div>
-
-            <footer class="footer">
-                ReliefTrack © 2026 | Helping People Together
-            </footer>
-
-        </main>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" value="admin123" required />
+        </div>
+        <p class="login-hint" id="loginHint">Demo Admin: <strong>admin</strong> / <strong>admin123</strong></p>
+        <button type="submit" class="btn btn-primary full-width">🔐 Login to Dashboard</button>
+      </form>
     </div>
+  </section>
 
-    <script src="script.js"></script>
+  <!-- ================= MAIN APP ================= -->
+  <div id="dashboardApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-box">🌊</div>
+        <div>
+          <div class="title-row">
+            <h1>ReliefSync</h1>
+            <span class="live-pill"><span class="pulse-dot"></span> LIVE</span>
+            <span id="roleBadge" class="role-badge">Admin</span>
+          </div>
+          <p>Smart Flood Relief Supply &amp; Camp Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="simulateDayBtn" class="btn btn-warning admin-only">⏳ Simulate 1 Day</button>
+        <button id="logoutBtn" class="btn btn-outline">🚪 Logout</button>
+      </div>
+    </header>
+
+    <!-- Multi-Page Navigation Bar -->
+    <nav class="nav-bar">
+      <button class="nav-btn active" data-page="overviewPage">📊 Overview</button>
+      <button class="nav-btn" data-page="campsPage">⛺ Camps</button>
+      <button class="nav-btn" data-page="donorsPage">📦 Donors &amp; Logs</button>
+      <button class="nav-btn" data-page="beneficiariesPage">🪪 Beneficiaries</button>
+      <button class="nav-btn admin-only" data-page="transferPage">🚚 Inter-Camp Transfer</button>
+    </nav>
+
+    <main class="page-wrapper">
+      <!-- Critical Warnings Banner (Visible across pages) -->
+      <section id="alertBanner" class="alert-banner hidden">
+        <div class="alert-header">
+          <span>🚨 CRITICAL LOW-STOCK WARNINGS</span>
+          <span class="alert-sub">Immediate dispatch recommended</span>
+        </div>
+        <ul id="alertList"></ul>
+      </section>
+
+      <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+      <section id="overviewPage" class="app-page">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Camps</span>
+            <strong class="kpi-value" id="kpiCamps">3</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">People Sheltered</span>
+            <strong class="kpi-value" id="kpiPeople">1,600</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Stock Units</span>
+            <strong class="kpi-value" id="kpiStock">0</strong>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Critical Alerts</span>
+            <strong class="kpi-value" id="kpiAlerts">0</strong>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>⛺ Live Camp Inventory Overview</h2>
+            <p class="subtitle">Real-time stock levels vs camp capacity</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot critical"></i> Critical (&lt;25%)</span>
+            <span><i class="dot low"></i> Low (&lt;50%)</span>
+            <span><i class="dot safe"></i> Safe</span>
+          </div>
+        </div>
+        <div id="campsGridOverview" class="camps-grid"></div>
+      </section>
+
+      <!-- ==================== PAGE 2: CAMPS MANAGEMENT ==================== -->
+      <section id="campsPage" class="app-page hidden">
+        <div class="container">
+          <div class="left-col">
+            <section class="card admin-only">
+              <div class="card-head">
+                <h2>➕ Add New Relief Camp</h2>
+                <span class="badge-soft">Admin</span>
+              </div>
+              <form id="addCampForm">
+                <div class="form-group">
+                  <label for="newCampName">Camp Name &amp; Location</label>
+                  <input type="text" id="newCampName" placeholder="e.g., Camp Delta (East)" required />
+                </div>
+                <div class="form-group">
+                  <label for="newCampPop">Sheltered Population</label>
+                  <input type="number" id="newCampPop" min="50" max="5000" value="400" required />
+                </div>
+                <button type="submit" class="btn btn-primary full-width">⛺ Register Camp</button>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2>🔍 Search Camps</h2>
+              </div>
+              <input type="text" id="campSearchInput" placeholder="Search by camp name..." />
+            </section>
+          </div>
+
+          <div class="right-col">
+            <div class="section-header">
+              <h2>⛺ All Registered Camps</h2>
+            </div>
+            <div id="campsGridFull" class="camps-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: DONORS & ALLOCATION ==================== -->
+      <section id="donorsPage" class="app-page hidden">
+        <div class="container">
+          <div class="left-col">
+            <section class="card admin-only">
+              <div class="card-head">
+                <h2>📦 Log Incoming Supply</h2>
+                <span class="badge-soft">Auto-Balance</span>
+              </div>
+              <form id="supplyForm">
+                <div class="form-group">
+                  <label for="donorName">Donor / Organization</label>
+                  <input type="text" id="donorName" placeholder="e.g., Red Cross, Khalsa Aid" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="itemType">Supply Item</label>
+                    <select id="itemType" required>
+                      <option value="water">💧 Water Bottles</option>
+                      <option value="food">🍱 Food Kits</option>
+                      <option value="medical">🩹 Medical Kits</option>
+                      <option value="blankets">🛏️ Blankets</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="10" max="10000" value="500" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">⚡ Auto-Allocate Fairly</button>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2>📋 Allocation Justification</h2>
+                <span class="badge-soft">Transparency</span>
+              </div>
+              <div id="allocationLog" class="log-container">
+                <p class="empty-msg">Abhi koi donation log nahi hui hai.</p>
+              </div>
+            </section>
+          </div>
+
+          <div class="right-col">
+            <section class="card">
+              <div class="card-head">
+                <h2>🧾 Donor Records</h2>
+                <div class="head-actions">
+                  <span class="badge-soft" id="donorTotalCount">0 Donations</span>
+                  <button id="exportCsvBtn" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="records-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Donor / Org</th>
+                      <th>Item</th>
+                      <th>Quantity</th>
+                    </tr>
+                  </thead>
+                  <tbody id="donorTableBody">
+                    <tr><td colspan="4" class="empty-msg">Koi donor record nahi hai.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: BENEFICIARIES ==================== -->
+      <section id="beneficiariesPage" class="app-page hidden">
+        <div class="container">
+          <div class="left-col">
+            <section class="card">
+              <div class="card-head">
+                <h2>🪪 Issue Relief Kit</h2>
+                <span class="badge-soft">1-Time Claim Only</span>
+              </div>
+              <p class="subtitle">Ek Unique ID (Aadhaar / Phone) par sirf <strong>ek baar</strong> hi samaan milega.</p>
+              <form id="beneficiaryForm">
+                <div class="form-group">
+                  <label for="benName">Beneficiary Name</label>
+                  <input type="text" id="benName" placeholder="e.g., Ramesh Kumar" required />
+                </div>
+                <div class="form-group">
+                  <label for="benId">Unique ID (Aadhaar / Phone)</label>
+                  <input type="text" id="benId" placeholder="e.g., 9876543210" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="benCamp">Select Camp</label>
+                    <select id="benCamp" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="benItem">Relief Kit</label>
+                    <select id="benItem" required>
+                      <option value="food">🍱 Food Kit</option>
+                      <option value="water">💧 Water</option>
+                      <option value="medical">🩹 Medical Kit</option>
+                      <option value="blankets">🛏️ Blanket</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-safe full-width">✅ Verify &amp; Issue 1 Unit</button>
+              </form>
+            </section>
+          </div>
+
+          <div class="right-col">
+            <section class="card">
+              <div class="card-head">
+                <h2>📜 Verified Beneficiary Claims (<span id="claimCount">0</span>)</h2>
+              </div>
+              <div class="form-group">
+                <input type="text" id="claimSearchInput" placeholder="Search by Name or Unique ID..." />
+              </div>
+              <div id="claimList" class="mini-list-tall">
+                <p class="empty-msg">Abhi kisi beneficiary ne claim nahi kiya hai.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 5: INTER-CAMP TRANSFER ==================== -->
+      <section id="transferPage" class="app-page hidden">
+        <div class="container">
+          <div class="left-col">
+            <section class="card">
+              <div class="card-head">
+                <h2>🚚 Transfer Stock Between Camps</h2>
+                <span class="badge-soft">Emergency Dispatch</span>
+              </div>
+              <p class="subtitle">Surplus camp se critical camp mein turant samaan bhejein.</p>
+              <form id="transferForm">
+                <div class="form-group">
+                  <label for="fromCamp">From Camp (Source)</label>
+                  <select id="fromCamp" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="toCamp">To Camp (Destination)</label>
+                  <select id="toCamp" required></select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="transferItem">Item</label>
+                    <select id="transferItem" required>
+                      <option value="water">💧 Water Bottles</option>
+                      <option value="food">🍱 Food Kits</option>
+                      <option value="medical">🩹 Medical Kits</option>
+                      <option value="blankets">🛏️ Blankets</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="transferQty">Quantity</label>
+                    <input type="number" id="transferQty" min="1" max="2000" value="50" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">🚀 Dispatch Transfer</button>
+              </form>
+            </section>
+          </div>
+
+          <div class="right-col">
+            <section class="card">
+              <div class="card-head">
+                <h2>🛣️ Recent Dispatch History</h2>
+              </div>
+              <div id="transferLog" class="log-container">
+                <p class="empty-msg">Abhi koi inter-camp transfer nahi hua hai.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
 </body>
 </html>
