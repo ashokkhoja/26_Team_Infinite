@@ -1,352 +1,96 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReliefTrack</title>
+    <title>ReliefTrack - Relief Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- LOGIN -->
-<section id="loginPage" class="login-page">
-    <div class="login-card">
-        <h1>🌿 ReliefTrack</h1>
-        <p>Smart Relief & Donation Management</p>
+    <!-- LOGIN PAGE -->
+    <section id="loginPage" class="login-page">
+        <div class="login-card">
+            <div class="logo">🌿 ReliefTrack</div>
+            <p class="subtitle">Relief and Donation Management System</p>
 
-        <label>Login Role</label>
-        <select id="role">
-            <option value="Admin">Admin</option>
-            <option value="Donor">Donor</option>
-            <option value="Volunteer">Volunteer</option>
-        </select>
+            <h2>Welcome Back!</h2>
+            <p class="muted">Login to continue</p>
 
-        <label>Email</label>
-        <input type="email" id="email" placeholder="Enter email">
+            <form id="loginForm">
+                <label for="loginRole">Login As</label>
+                <select id="loginRole" required>
+                    <option value="admin">Admin</option>
+                    <option value="donor">Donor</option>
+                    <option value="volunteer">Volunteer</option>
+                </select>
 
-        <label>Password</label>
-        <input type="password" id="password" placeholder="Enter password">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail"
+                       placeholder="Enter your email" required>
 
-        <button class="primary-btn full" onclick="login()">Login to Account</button>
-        <p class="hint">Demo Login: Any email and password</p>
-    </div>
-</section>
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword"
+                       placeholder="Enter password" required>
 
+                <button type="submit" class="primary-btn full-btn">
+                    Login
+                </button>
+            </form>
 
-<!-- APPLICATION -->
-<div id="app" class="app" style="display:none;">
+            <p class="login-note">
+                Demo project: Admin and Donor can use any email and password.
+                Volunteers must be added by Admin first.
+            </p>
+        </div>
+    </section>
 
-    <aside class="sidebar">
-        <h2>🌿 ReliefTrack</h2>
-        <p id="roleLabel" class="role-label"></p>
+    <!-- MAIN APPLICATION -->
+    <div id="app" class="app hidden">
 
-        <nav id="navigation"></nav>
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">🌿 ReliefTrack</div>
 
-        <button class="logout-btn" onclick="logout()">Logout ↗</button>
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-            <div>
-                <h2 id="heading">Dashboard</h2>
-                <p>ReliefTrack Management System</p>
-            </div>
-
-            <div class="account">
-                <div class="avatar" id="avatar">U</div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
                 <div>
-                    <strong id="accountName">User</strong>
-                    <small id="accountRole">User</small>
-                </div>
-            </div>
-        </header>
-
-
-        <!-- ADMIN DASHBOARD -->
-        <section id="adminDashboard" class="role-dashboard" style="display:none;">
-
-            <h3>Admin Overview</h3>
-            <p class="muted">Monitor and manage the entire relief operation.</p>
-
-            <div class="stats">
-                <div class="stat-card">
-                    <span>Total Donations</span>
-                    <h2 id="adminMoney">₹0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>Total Donors</span>
-                    <h2 id="adminDonors">0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>Beneficiaries</span>
-                    <h2 id="adminBeneficiaries">0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>Volunteers</span>
-                    <h2 id="adminVolunteers">0</h2>
+                    <strong id="userName">User</strong>
+                    <small id="userRole">Role</small>
                 </div>
             </div>
 
-            <div class="grid-two">
-                <div class="panel">
-                    <h3>Recent Donations</h3>
-                    <div id="adminRecent"></div>
+            <nav id="navigation" class="navigation">
+                <!-- Navigation comes from JavaScript -->
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">
+                ↪ Logout
+            </button>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">RELIEF MANAGEMENT SYSTEM</p>
+                    <h1 id="pageTitle">Dashboard</h1>
                 </div>
+                <div class="topbar-date" id="todayDate"></div>
+            </header>
 
-                <div class="panel">
-                    <h3>Pending Requests</h3>
-                    <div id="adminPending"></div>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- ADMIN DONATIONS -->
-        <section id="adminDonations" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Donation Management</h3>
-                <p class="muted">View all donations received by ReliefTrack.</p>
-                <div id="adminDonationList"></div>
-            </div>
-        </section>
-
-
-        <!-- ADMIN DONORS -->
-        <section id="adminDonors" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Registered Donors</h3>
-                <div id="adminDonorList"></div>
-            </div>
-        </section>
-
-
-        <!-- ADMIN BENEFICIARIES -->
-        <section id="adminBeneficiariesPage" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Beneficiary Management</h3>
-
-                <form id="beneficiaryForm">
-                    <label>Beneficiary Name</label>
-                    <input id="beneficiaryName" required>
-
-                    <label>Phone Number</label>
-                    <input id="beneficiaryPhone" required>
-
-                    <label>Address</label>
-                    <input id="beneficiaryAddress" required>
-
-                    <label>Help Required</label>
-                    <select id="beneficiaryHelp">
-                        <option>Food</option>
-                        <option>Clothes</option>
-                        <option>Medical Help</option>
-                        <option>Shelter</option>
-                    </select>
-
-                    <button class="primary-btn">Add Beneficiary</button>
-                </form>
+            <div id="content">
+                <!-- Page content comes from JavaScript -->
             </div>
 
-            <div class="panel">
-                <h3>Beneficiary Requests</h3>
-                <div id="adminBeneficiaryList"></div>
-            </div>
-        </section>
+            <footer class="footer">
+                ReliefTrack © 2026 | Helping People Together
+            </footer>
 
+        </main>
+    </div>
 
-        <!-- ADMIN VOLUNTEERS -->
-        <section id="adminVolunteersPage" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Volunteer Management</h3>
-
-                <form id="volunteerForm">
-                    <label>Volunteer Name</label>
-                    <input id="volunteerName" required>
-
-                    <label>Email</label>
-                    <input type="email" id="volunteerEmail" required>
-
-                    <label>Phone</label>
-                    <input id="volunteerPhone" required>
-
-                    <button class="primary-btn">Register Volunteer</button>
-                </form>
-            </div>
-
-            <div class="panel">
-                <h3>Volunteer List</h3>
-                <div id="adminVolunteerList"></div>
-            </div>
-        </section>
-
-
-        <!-- ADMIN TASK ASSIGNMENT -->
-        <section id="adminTasks" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Assign Relief Task</h3>
-
-                <form id="taskForm">
-                    <label>Select Volunteer</label>
-                    <select id="taskVolunteer" required></select>
-
-                    <label>Task Title</label>
-                    <input id="taskTitle" required>
-
-                    <label>Task Location</label>
-                    <input id="taskLocation" required>
-
-                    <label>Task Description</label>
-                    <input id="taskDescription" required>
-
-                    <button class="primary-btn">Assign Task</button>
-                </form>
-            </div>
-
-            <div class="panel">
-                <h3>All Assigned Tasks</h3>
-                <div id="adminTaskList"></div>
-            </div>
-        </section>
-
-
-        <!-- DONOR DASHBOARD -->
-        <section id="donorDashboard" class="role-dashboard" style="display:none;">
-            <h3>Welcome, Donor!</h3>
-            <p class="muted">Your contributions make a difference.</p>
-
-            <div class="stats">
-                <div class="stat-card">
-                    <span>My Total Donations</span>
-                    <h2 id="donorTotal">₹0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>My Donations</span>
-                    <h2 id="donorCount">0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>My Profile</span>
-                    <h2>Active</h2>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h3>My Recent Donations</h3>
-                <div id="donorRecent"></div>
-            </div>
-        </section>
-
-
-        <!-- DONOR MAKE DONATION -->
-        <section id="donorDonate" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Make a Donation</h3>
-                <p class="muted">Choose how you want to support people in need.</p>
-
-                <form id="donorDonationForm">
-                    <label>Your Name</label>
-                    <input id="donationName" required>
-
-                    <label>Donation Type</label>
-                    <select id="donationCategory">
-                        <option>Money</option>
-                        <option>Food</option>
-                        <option>Clothes</option>
-                        <option>Medical Supplies</option>
-                        <option>Other</option>
-                    </select>
-
-                    <label>Amount (₹)</label>
-                    <input type="number" id="donationAmount" min="1" value="500" required>
-
-                    <label>Message (Optional)</label>
-                    <input id="donationMessage" placeholder="Write a message">
-
-                    <button class="primary-btn">Submit Donation</button>
-                </form>
-            </div>
-        </section>
-
-
-        <!-- DONOR HISTORY -->
-        <section id="donorHistory" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>My Donation History</h3>
-                <div id="donorHistoryList"></div>
-            </div>
-        </section>
-
-
-        <!-- DONOR PROFILE -->
-        <section id="donorProfile" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>My Profile</h3>
-                <div id="donorProfileDetails"></div>
-            </div>
-        </section>
-
-
-        <!-- VOLUNTEER DASHBOARD -->
-        <section id="volunteerDashboard" class="role-dashboard" style="display:none;">
-            <h3>Volunteer Dashboard</h3>
-            <p class="muted">Your assigned work and field activities.</p>
-
-            <div class="stats">
-                <div class="stat-card">
-                    <span>Total Tasks</span>
-                    <h2 id="volunteerTotalTasks">0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>Pending Tasks</span>
-                    <h2 id="volunteerPendingTasks">0</h2>
-                </div>
-                <div class="stat-card">
-                    <span>Completed Tasks</span>
-                    <h2 id="volunteerCompletedTasks">0</h2>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h3>My Latest Assigned Tasks</h3>
-                <div id="volunteerRecentTasks"></div>
-            </div>
-        </section>
-
-
-        <!-- VOLUNTEER TASKS -->
-        <section id="volunteerTasks" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>My Assigned Tasks</h3>
-                <div id="volunteerTaskList"></div>
-            </div>
-        </section>
-
-
-        <!-- VOLUNTEER BENEFICIARIES -->
-        <section id="volunteerBeneficiaries" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Beneficiary Support Information</h3>
-                <p class="muted">View beneficiary information for relief activities.</p>
-                <div id="volunteerBeneficiaryList"></div>
-            </div>
-        </section>
-
-
-        <!-- VOLUNTEER HISTORY -->
-        <section id="volunteerHistory" class="role-dashboard" style="display:none;">
-            <div class="panel">
-                <h3>Completed Work History</h3>
-                <div id="volunteerHistoryList"></div>
-            </div>
-        </section>
-
-
-        <footer>© 2026 ReliefTrack | Helping People Together</footer>
-
-    </main>
-</div>
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
