@@ -492,3 +492,366 @@ document.getElementById("taskForm").addEventListener("submit", function(e) {
 
     alert("Task assigned successfully!");
 });
+// ==============================
+// 5. DONOR FUNCTIONS
+// ==============================
+
+function openDonorDashboard() {
+    createNavigation([
+        {label:"My Dashboard", page:"donorDashboard"},
+        {label:"Make Donation", page:"donorDonate"},
+        {label:"Donation History", page:"donorHistory"},
+        {label:"My Profile", page:"donorProfile"}
+    ]);
+
+    document.getElementById("donationName").value = currentName;
+
+    donorDashboard();
+    donorHistoryPage();
+    donorProfilePage();
+
+    showSection("donorDashboard", "Donor Dashboard");
+}
+
+function donorPage(page) {
+    let titles = {
+        donorDashboard: "My Dashboard",
+        donorDonate: "Make a Donation",
+        donorHistory: "Donation History",
+        donorProfile: "My Profile"
+    };
+
+    showSection(page, titles[page]);
+
+    if (page === "donorDashboard") donorDashboard();
+    if (page === "donorHistory") donorHistoryPage();
+    if (page === "donorProfile") donorProfilePage();
+}
+
+
+// DONOR DASHBOARD
+
+function donorDashboard() {
+    let myDonations = donations.filter(function(item) {
+        return item.donorEmail === currentEmail;
+    });
+
+    let total = 0;
+
+    myDonations.forEach(function(item) {
+        total += Number(item.amount);
+    });
+
+    document.getElementById("donorTotal").innerText = money(total);
+    document.getElementById("donorCount").innerText = myDonations.length;
+
+    let recent = myDonations.slice(-5).reverse();
+
+    document.getElementById("donorRecent").innerHTML =
+        recent.map(function(item) {
+            return `
+                <div class="record">
+                    <div>
+                        <strong>${safe(item.type)}</strong>
+                        <small>${safe(item.date)}</small>
+                    </div>
+                    <strong>${money(item.amount)}</strong>
+                </div>
+            `;
+        }).join("") || emptyMessage("You have not donated yet.");
+}
+
+
+// DONOR MAKES DONATION
+
+document.getElementById("donorDonationForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let amount = Number(document.getElementById("donationAmount").value);
+
+    if (amount <= 0) {
+        alert("Enter a valid donation amount.");
+        return;
+    }
+
+    donations.push({
+        id: Date.now(),
+        name: currentName,
+        donorEmail: currentEmail,
+        type: document.getElementById("donationCategory").value,
+        amount: amount,
+        message: document.getElementById("donationMessage").value,
+        date: new Date().toLocaleDateString("en-IN"),
+        status: "Recorded"
+    });
+
+    saveData();
+    this.reset();
+
+    document.getElementById("donationName").value = currentName;
+
+    donorDashboard();
+    donorHistoryPage();
+
+    alert("Thank you! Your demo donation has been recorded.");
+});
+
+
+// DONOR HISTORY
+
+function donorHistoryPage() {
+    let myDonations = donations.filter(function(item) {
+        return item.donorEmail === currentEmail;
+    });
+
+    document.getElementById("donorHistoryList").innerHTML =
+        myDonations.slice().reverse().map(function(item) {
+            return `
+                <div class="record">
+                    <div>
+                        <strong>${safe(item.type)}</strong>
+                        <small>${safe(item.date)} · ${safe(item.message || "No message")}</small>
+                    </div>
+                    <div>
+                        <strong>${money(item.amount)}</strong>
+                        <small>${safe(item.status || "Recorded")}</small>
+                    </div>
+                </div>
+            `;
+        }).join("") || emptyMessage("No donation history found.");
+}
+
+
+// DONOR PROFILE
+
+function donorProfilePage() {
+    let donor = donors.find(function(item) {
+        return item.email.toLowerCase() === currentEmail.toLowerCase();
+    });
+
+    document.getElementById("donorProfileDetails").innerHTML = `
+        <div class="record">
+            <strong>Name</strong>
+            <span>${safe(donor ? donor.name : currentName)}</span>
+        </div>
+        <div class="record">
+            <strong>Email</strong>
+            <span>${safe(currentEmail)}</span>
+        </div>
+        <div class="record">
+            <strong>Phone</strong>
+            <span>${safe(donor ? donor.phone : "Not provided")}</span>
+        </div>
+        <div class="record">
+            <strong>Account Type</strong>
+            <span>Donor</span>
+        </div>
+    `;
+}
+
+
+// ==============================
+// 6. VOLUNTEER FUNCTIONS
+// ==============================
+
+function openVolunteerDashboard() {
+    createNavigation([
+        {label:"My Dashboard", page:"volunteerDashboard"},
+        {label:"Assigned Tasks", page:"volunteerTasks"},
+        {label:"Beneficiaries", page:"volunteerBeneficiaries"},
+        {label:"Work History", page:"volunteerHistory"}
+    ]);
+
+    volunteerDashboard();
+    volunteerTaskPage();
+    volunteerBeneficiaryPage();
+    volunteerHistoryPage();
+
+    showSection("volunteerDashboard", "Volunteer Dashboard");
+}
+
+function volunteerPage(page) {
+    let titles = {
+        volunteerDashboard: "My Dashboard",
+        volunteerTasks: "My Assigned Tasks",
+        volunteerBeneficiaries: "Beneficiary Information",
+        volunteerHistory: "Completed Work History"
+    };
+
+    showSection(page, titles[page]);
+
+    if (page === "volunteerDashboard") volunteerDashboard();
+    if (page === "volunteerTasks") volunteerTaskPage();
+    if (page === "volunteerBeneficiaries") volunteerBeneficiaryPage();
+    if (page === "volunteerHistory") volunteerHistoryPage();
+}
+
+
+// VOLUNTEER DASHBOARD
+
+function myTasks() {
+    return tasks.filter(function(item) {
+        return item.volunteerEmail.toLowerCase() === currentEmail.toLowerCase();
+    });
+}
+
+function volunteerDashboard() {
+    let mine = myTasks();
+
+    let pending = mine.filter(function(item) {
+        return item.status === "Pending";
+    });
+
+    let completed = mine.filter(function(item) {
+        return item.status === "Completed";
+    });
+
+    document.getElementById("volunteerTotalTasks").innerText = mine.length;
+    document.getElementById("volunteerPendingTasks").innerText = pending.length;
+    document.getElementById("volunteerCompletedTasks").innerText = completed.length;
+
+    document.getElementById("volunteerRecentTasks").innerHTML =
+        mine.slice(-5).reverse().map(function(item) {
+            return `
+                <div class="record">
+                    <div>
+                        <strong>${safe(item.title)}</strong>
+                        <small>${safe(item.location)}</small>
+                    </div>
+                    <span class="status ${item.status === "Completed" ? "completed" : "pending"}">
+                        ${safe(item.status)}
+                    </span>
+                </div>
+            `;
+        }).join("") || emptyMessage("No tasks assigned yet.");
+}
+
+
+// VOLUNTEER TASK MANAGEMENT
+
+function volunteerTaskPage() {
+    let output = myTasks().map(function(item) {
+        return `
+            <div class="record">
+                <div>
+                    <strong>${safe(item.title)}</strong>
+                    <small>Location: ${safe(item.location)}</small>
+                    <small>${safe(item.description)}</small>
+                </div>
+                <div>
+                    <span class="status ${item.status === "Completed" ? "completed" : "pending"}">
+                        ${safe(item.status)}
+                    </span>
+
+                    ${item.status !== "Completed" ? `
+                        <button class="small-btn"
+                            onclick="completeVolunteerTask(${item.id})">
+                            Mark Complete
+                        </button>
+                    ` : ""}
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    document.getElementById("volunteerTaskList").innerHTML =
+        output || emptyMessage("No assigned tasks.");
+}
+
+function completeVolunteerTask(id) {
+    let task = tasks.find(function(item) {
+        return item.id === id &&
+            item.volunteerEmail.toLowerCase() === currentEmail.toLowerCase();
+    });
+
+    if (task) {
+        task.status = "Completed";
+        saveData();
+
+        volunteerTaskPage();
+        volunteerDashboard();
+        volunteerHistoryPage();
+
+        alert("Task marked as completed!");
+    }
+}
+
+
+// VOLUNTEER BENEFICIARY INFORMATION
+
+function volunteerBeneficiaryPage() {
+    let approved = beneficiaries.filter(function(item) {
+        return item.status === "Approved";
+    });
+
+    let output = approved.map(function(item) {
+        return `
+            <div class="record">
+                <div>
+                    <strong>${safe(item.name)}</strong>
+                    <small>Phone: ${safe(item.phone)}</small>
+                    <small>Address: ${safe(item.address)}</small>
+                    <small>Help Required: ${safe(item.help)}</small>
+                </div>
+                <span class="status">Approved</span>
+            </div>
+        `;
+    }).join("");
+
+    document.getElementById("volunteerBeneficiaryList").innerHTML =
+        output || emptyMessage("No approved beneficiary records.");
+}
+
+
+// VOLUNTEER WORK HISTORY
+
+function volunteerHistoryPage() {
+    let completed = myTasks().filter(function(item) {
+        return item.status === "Completed";
+    });
+
+    let output = completed.map(function(item) {
+        return `
+            <div class="record">
+                <div>
+                    <strong>${safe(item.title)}</strong>
+                    <small>${safe(item.location)}</small>
+                </div>
+                <span class="status completed">Completed</span>
+            </div>
+        `;
+    }).join("");
+
+    document.getElementById("volunteerHistoryList").innerHTML =
+        output || emptyMessage("No completed work yet.");
+}
+
+
+// ==============================
+// 7. AUTO LOGIN AFTER REFRESH
+// ==============================
+
+window.addEventListener("load", function() {
+    let savedRole = localStorage.getItem("rtRole");
+
+    if (savedRole) {
+        currentRole = savedRole;
+        currentEmail = localStorage.getItem("rtEmail") || "";
+        currentName = localStorage.getItem("rtName") || "";
+
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("app").style.display = "flex";
+
+        document.getElementById("accountName").innerText = currentName;
+        document.getElementById("accountRole").innerText = currentRole;
+        document.getElementById("avatar").innerText =
+            currentName.charAt(0).toUpperCase();
+
+        document.getElementById("roleLabel").innerText =
+            currentRole + " PANEL";
+
+        if (currentRole === "Admin") openAdminDashboard();
+        if (currentRole === "Donor") openDonorDashboard();
+        if (currentRole === "Volunteer") openVolunteerDashboard();
+    }
+});
