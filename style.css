@@ -1,0 +1,589 @@
+/* =========================
+   GLOBAL SETTINGS
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f4f7f5;
+    color: #25382c;
+    overflow-x: hidden;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce5df;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    min-width: 0;
+}
+
+input:focus, select:focus {
+    border-color: #16834a;
+}
+
+
+/* =========================
+   LOGIN PAGE
+========================= */
+
+.login-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #dff3e5, #f7faf7);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 410px;
+    background: white;
+    padding: clamp(22px, 5vw, 38px);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px #174b3020;
+}
+
+.login-card h1 {
+    color: #16834a;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: clamp(24px, 5vw, 32px);
+}
+
+.login-card > p {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.hint {
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+
+/* =========================
+   LABELS AND FORMS
+========================= */
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 16px 0 7px;
+}
+
+input, select {
+    font-size: 14px;
+}
+
+.primary-btn {
+    background: #16834a;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    margin-top: 18px;
+    max-width: 100%;
+}
+
+.primary-btn:hover {
+    background: #106638;
+}
+
+.full {
+    width: 100%;
+}
+
+.small-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #16834a;
+    color: white;
+    margin: 4px;
+}
+
+.danger-btn {
+    background: #bd4242;
+}
+
+.logout-btn {
+    background: #b43d3d;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: auto;
+}
+
+
+/* =========================
+   MAIN APP LAYOUT
+========================= */
+
+.app {
+    min-height: 100vh;
+    display: flex;
+}
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #124d32;
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    margin-bottom: 15px;
+    font-size: 23px;
+}
+
+.role-label {
+    background: #26764b;
+    padding: 9px;
+    border-radius: 7px;
+    margin-bottom: 22px;
+    font-size: 13px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar nav button {
+    background: transparent;
+    color: #e7f3eb;
+    border: none;
+    text-align: left;
+    padding: 13px;
+    border-radius: 7px;
+}
+
+.sidebar nav button:hover,
+.sidebar nav button.active {
+    background: #26764b;
+    color: white;
+}
+
+.main {
+    flex: 1;
+    width: calc(100% - 245px);
+    min-width: 0;
+    margin-left: 245px;
+    padding: clamp(16px, 3vw, 32px);
+}
+
+
+/* =========================
+   TOP HEADER
+========================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+
+.topbar h2 {
+    margin-bottom: 6px;
+    font-size: clamp(21px, 3vw, 28px);
+}
+
+.topbar p {
+    color: #7b8980;
+    font-size: 14px;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.account strong {
+    overflow-wrap: anywhere;
+}
+
+.account small {
+    display: block;
+    color: #777;
+    margin-top: 4px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    background: #16834a;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+
+/* =========================
+   DASHBOARD CONTENT
+========================= */
+
+.role-dashboard {
+    width: 100%;
+    min-width: 0;
+}
+
+.role-dashboard h3 {
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    color: #7b8980;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.stat-card, .panel {
+    background: white;
+    padding: clamp(15px, 2vw, 23px);
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #00000008;
+    min-width: 0;
+}
+
+.stat-card span {
+    font-size: 14px;
+    color: #78847c;
+    line-height: 1.5;
+}
+
+.stat-card h2 {
+    font-size: clamp(21px, 3vw, 28px);
+    color: #16834a;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.panel {
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.grid-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+
+/* =========================
+   RECORDS
+========================= */
+
+.record {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0ed;
+    min-width: 0;
+}
+
+.record:last-child {
+    border-bottom: none;
+}
+
+.record > div {
+    min-width: 0;
+}
+
+.record small {
+    display: block;
+    color: #849087;
+    margin-top: 6px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.record strong {
+    overflow-wrap: anywhere;
+}
+
+.status {
+    background: #e5f5e9;
+    color: #16834a;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status.pending {
+    background: #fff2d8;
+    color: #986b10;
+}
+
+.status.completed {
+    background: #e5f5e9;
+    color: #16834a;
+}
+
+.empty {
+    color: #888;
+    padding: 15px 0;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    color: #929b95;
+    text-align: center;
+    padding: 30px 0 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   TABLET RESPONSIVE
+========================= */
+
+@media (max-width: 1000px) {
+
+    .sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+        width: calc(100% - 210px);
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 650px) {
+
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        min-width: 0;
+        padding: 14px;
+        overflow: visible;
+    }
+
+    .sidebar h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .role-label {
+        display: inline-block;
+        width: fit-content;
+        margin-bottom: 12px;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+    }
+
+    .sidebar nav button {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 10px 13px;
+        font-size: 13px;
+    }
+
+    .logout-btn {
+        margin-top: 8px;
+        width: 100%;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+    }
+
+    .topbar {
+        align-items: center;
+        margin-bottom: 23px;
+    }
+
+    .topbar h2 {
+        font-size: 21px;
+    }
+
+    .topbar p {
+        font-size: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+        margin: 17px 0;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card span {
+        font-size: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 22px;
+    }
+
+    .panel {
+        padding: 16px;
+        margin-bottom: 15px;
+    }
+
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+
+    .record {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .record > div:last-child {
+        max-width: 100%;
+    }
+
+    .record .status {
+        white-space: normal;
+    }
+
+    .small-btn {
+        font-size: 12px;
+    }
+}
+
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 380px) {
+
+    .main {
+        padding: 12px;
+    }
+
+    .sidebar {
+        padding: 12px;
+    }
+
+    .sidebar nav button {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 19px;
+    }
+
+    .topbar {
+        gap: 8px;
+    }
+
+    .account {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+    }
+
+    .login-card {
+        padding: 22px 17px;
+    }
+}
